@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>Pro Math Arena</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+        <!-- Google Fonts & Icons -->
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" />
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+        <style>
+            :root {
+                --bg-dark: #0f172a;
+                --panel-bg: rgba(30, 41, 59, 0.75);
+                --accent-cyan: #06b6d4;
+                --accent-violet: #8b5cf6;
+                --accent-green: #10b981;
+                --accent-red: #f43f5e;
+                --text-light: #f8fafc;
+            }
+
+            body {
+                min-height: 100vh;
+                background-color: var(--bg-dark);
+                background-image: 
+                    radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+                    radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.18) 0px, transparent 50%);
+                font-family: 'Outfit', sans-serif;
+                color: var(--text-light);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0;
+            }
+
+            .arena-card {
+                background: var(--panel-bg);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 24px;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+                padding: 2.5rem 2rem;
+                position: relative;
+            }
+
+            .mode-selector {
+                background: rgba(15, 23, 42, 0.6);
+                padding: 4px;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .btn-mode {
+                border: none;
+                background: transparent;
+                color: #94a3b8;
+                font-weight: 600;
+                font-size: 0.85rem;
+                padding: 6px 12px;
+                border-radius: 8px;
+                transition: all 0.2s ease;
+            }
+
+            .btn-mode.active {
+                background: var(--accent-violet);
+                color: #fff;
+                box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+            }
+
+            .timer-bar-container {
+                height: 6px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+                overflow: hidden;
+            }
+
+            .timer-bar {
+                height: 100%;
+                width: 100%;
+                background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+                transition: width 1s linear;
+            }
+
+            .question-container {
+                background: rgba(15, 23, 42, 0.8);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 16px;
+                padding: 1.5rem;
+                position: relative;
+            }
+
+            .question-text {
+                font-size: 2.5rem;
+                font-weight: 800;
+                letter-spacing: 2px;
+                background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .pro-input {
+                background: rgba(15, 23, 42, 0.9);
+                border: 2px solid rgba(255, 255, 255, 0.15);
+                border-radius: 14px;
+                color: #fff;
+                font-size: 1.5rem;
+                font-weight: 700;
+                text-align: center;
+                padding: 12px;
+                transition: all 0.2s;
+            }
+
+            .pro-input:focus {
+                background: rgba(15, 23, 42, 1);
+                border-color: var(--accent-cyan);
+                box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+                color: #fff;
+                outline: none;
+            }
+
+            .btn-action {
+                background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+                border: none;
+                border-radius: 14px;
+                color: #fff;
+                font-weight: 800;
+                font-size: 1.1rem;
+                padding: 14px;
+                letter-spacing: 1px;
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            .btn-action:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+            }
+
+            .stat-box {
+                background: rgba(15, 23, 42, 0.5);
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                border-radius: 12px;
+                padding: 10px 16px;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                color: #64748b;
+                text-transform: uppercase;
+                font-weight: 600;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
+                font-weight: 800;
+            }
+
+            .shake {
+                animation: shake 0.4s ease-in-out;
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20%, 60% { transform: translateX(-10px); }
+                40%, 80% { transform: translateX(10px); }
+            }
+
+            .streak-badge {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                background: rgba(234, 179, 8, 0.15);
+                border: 1px solid rgba(234, 179, 8, 0.4);
+                color: #facc15;
+                font-size: 0.75rem;
+                font-weight: 800;
+                padding: 4px 10px;
+                border-radius: 20px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container my-4">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-5">
+                    <div id="cardArena" class="arena-card">
+                        
+                        <!-- Header & Mode Selection -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="m-0 fw-bold"><i class="fa-solid fa-brain text-info me-2"></i>MATH ARENA</h5>
+                            <div class="mode-selector d-flex gap-1">
+                                <button class="btn-mode active" onclick="setDifficulty('easy')">Easy</button>
+                                <button class="btn-mode" onclick="setDifficulty('medium')">Med</button>
+                                <button class="btn-mode" onclick="setDifficulty('hard')">Hard</button>
+                            </div>
+                        </div>
+
+                        <!-- Animated Progress Timer Bar -->
+                        <div class="timer-bar-container mb-4">
+                            <div id="timerBar" class="timer-bar"></div>
+                        </div>
+
+                        <!-- Question Area -->
+                        <div class="question-container text-center mb-4">
+                            <span id="streakBadge" class="streak-badge d-none">🔥 <span id="streakCount">0</span> STREAK</span>
+                            <div class="text-secondary small mb-1">SOLVE THE EQUATION</div>
+                            <div id="question" class="question-text">0 + 0</div>
+                        </div>
+
+                        <!-- Answer Input -->
+                        <div class="mb-3">
+                            <input 
+                                type="number" 
+                                id="answers" 
+                                placeholder="?" 
+                                class="form-control pro-input"
+                                autocomplete="off"
+                            >
+                        </div>
+
+                        <button id="submit" class="btn btn-action w-100 mb-3">SUBMIT ANSWER</button>
+
+                        <div id="feedback" class="text-center fw-bold small mb-3" style="min-height: 20px;"></div>
+
+                        <!-- Scoreboard -->
+                        <div class="row g-2 text-center">
+                            <div class="col-6">
+                                <div class="stat-box">
+                                    <div class="stat-label">Score</div>
+                                    <div id="score" class="stat-value text-info">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-box">
+                                    <div class="stat-label">Time Remaining</div>
+                                    <div id="timer" class="stat-value text-warning">15s</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const questionEl = document.getElementById("question");
+            const answerEl = document.getElementById("answers");
+            const submitEl = document.getElementById("submit");
+            const feedbackEl = document.getElementById("feedback");
+            const scoreEl = document.getElementById("score");
+            const timerEl = document.getElementById("timer");
+            const timerBar = document.getElementById("timerBar");
+            const arenaCard = document.getElementById("cardArena");
+            const streakBadge = document.getElementById("streakBadge");
+            const streakCountEl = document.getElementById("streakCount");
+
+            let currentQuestion = {};
+            let score = 0;
+            let streak = 0;
+            let difficulty = 'easy';
+            let maxTime = 15;
+            let timeLeft = maxTime;
+            let timerInterval;
+
+            const settings = {
+                easy: { max: 12, time: 15, ops: ['+', '-'] },
+                medium: { max: 50, time: 12, ops: ['+', '-', '*'] },
+                hard: { max: 100, time: 8, ops: ['+', '-', '*', '/'] }
+            };
+
+            function setDifficulty(level) {
+                difficulty = level;
+                document.querySelectorAll('.btn-mode').forEach(btn => {
+                    btn.classList.toggle('active', btn.innerText.toLowerCase().startsWith(level.substring(0, 3)));
+                });
+                resetGame();
+            }
+
+            function generateQuestion() {
+                const config = settings[difficulty];
+                let num1 = Math.floor(Math.random() * config.max) + 1;
+                let num2 = Math.floor(Math.random() * config.max) + 1;
+                const op = config.ops[Math.floor(Math.random() * config.ops.length)];
+                
+                let questionText, answer;
+
+                switch (op) {
+                    case "+":
+                        questionText = `${num1} + ${num2}`;
+                        answer = num1 + num2;
+                        break;
+                    case "-":
+                        if (difficulty !== 'hard' && num1 < num2) [num1, num2] = [num2, num1];
+                        questionText = `${num1} - ${num2}`;
+                        answer = num1 - num2;
+                        break;
+                    case "*":
+                        num1 = Math.floor(Math.random() * (difficulty === 'hard' ? 15 : 10)) + 1;
+                        num2 = Math.floor(Math.random() * 10) + 1;
+                        questionText = `${num1} × ${num2}`;
+                        answer = num1 * num2;
+                        break;
+                    case "/":
+                        answer = Math.floor(Math.random() * 10) + 1;
+                        num2 = Math.floor(Math.random() * 10) + 1;
+                        num1 = answer * num2;
+                        questionText = `${num1} ÷ ${num2}`;
+                        break;
+                }
+
+                return { question: questionText, answer: answer };
+            }
+
+            function nextQuestion() {
+                currentQuestion = generateQuestion();
+                questionEl.textContent = currentQuestion.question;
+                answerEl.value = "";
+                answerEl.focus();
+                resetTimer();
+            }
+
+            function resetTimer() {
+                clearInterval(timerInterval);
+                maxTime = settings[difficulty].time;
+                timeLeft = maxTime;
+                updateTimerDisplay();
+
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+
+                    if (timeLeft <= 0) {
+                        gameOver("TIME EXPIRED");
+                    }
+                }, 1000);
+            }
+
+            function updateTimerDisplay() {
+                timerEl.textContent = `${timeLeft}s`;
+                const percentage = (timeLeft / maxTime) * 100;
+                timerBar.style.width = `${percentage}%`;
+                
+                if (percentage < 30) {
+                    timerBar.style.background = "var(--accent-red)";
+                } else {
+                    timerBar.style.background = "linear-gradient(90deg, var(--accent-cyan), var(--accent-violet))";
+                }
+            }
+
+            function checkAnswer() {
+                const userAnswer = parseInt(answerEl.value, 10);
+
+                if (userAnswer === currentQuestion.answer) {
+                    score += (difficulty === 'hard' ? 3 : difficulty === 'medium' ? 2 : 1);
+                    streak++;
+                    
+                    scoreEl.textContent = score;
+                    feedbackEl.textContent = "CORRECT";
+                    feedbackEl.style.color = "var(--accent-green)";
+
+                    if (streak >= 2) {
+                        streakBadge.classList.remove('d-none');
+                        streakCountEl.textContent = streak;
+                    }
+
+                    nextQuestion();
+                } else {
+                    gameOver(`INCORRECT (ANSWER WAS ${currentQuestion.answer})`);
+                }
+            }
+
+            function gameOver(reason) {
+                clearInterval(timerInterval);
+                arenaCard.classList.add('shake');
+                setTimeout(() => arenaCard.classList.remove('shake'), 400);
+
+                questionEl.textContent = "GAME OVER";
+                feedbackEl.textContent = reason;
+                feedbackEl.style.color = "var(--accent-red)";
+                
+                answerEl.disabled = true;
+                submitEl.textContent = "REPLAY";
+                submitEl.onclick = resetGame;
+            }
+
+            function resetGame() {
+                score = 0;
+                streak = 0;
+                scoreEl.textContent = "0";
+                streakBadge.classList.add('d-none');
+                feedbackEl.textContent = "";
+                answerEl.disabled = false;
+                
+                submitEl.textContent = "SUBMIT ANSWER";
+                submitEl.onclick = checkAnswer;
+
+                nextQuestion();
+            }
+
+            submitEl.onclick = checkAnswer;
+            answerEl.addEventListener("keyup", (e) => {
+                if (e.key === "Enter" && !answerEl.disabled) checkAnswer();
+            });
+
+            resetGame();
+        </script>
+    </body>
+</html>
